@@ -1,0 +1,15 @@
+{
+  "name": "emberwild-tools",
+  "private": true,
+  "type": "module",
+  "description": "Headless checks and screenshot harness for Emberwild",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "test:gameplay": "node test-gameplay.mjs",
+    "test:touch": "node test-touch.mjs",
+    "shots": "node test-visual.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}
