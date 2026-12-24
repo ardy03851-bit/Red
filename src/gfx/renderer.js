@@ -288,7 +288,7 @@ export class Renderer {
         .v3('u_mossDark', [0.115, 0.145, 0.098])
         .v3('u_mossLight', [0.30, 0.35, 0.17])
         .v3('u_soil', [0.175, 0.128, 0.098])
-        .v3('u_rock', [0.105, 0.112, 0.135])
+        .v3('u_rock', [0.125, 0.113, 0.108])
         .v3('u_deep', [0.050, 0.041, 0.041]);
       gl.bindVertexArray(this.terrainVao);
       gl.drawArrays(gl.TRIANGLES, 0, this.terrainVerts);

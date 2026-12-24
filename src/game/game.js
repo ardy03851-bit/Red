@@ -141,8 +141,8 @@ export class Game {
     this.player.x = spot;
     this.player.y = this.world.heightAt(spot);
     this.player.flame = this.renderer.flame;
-    this.camera.x = this.player.x - 210;
-    this.camera.y = this.player.y + 120;
+    this.camera.x = this.player.x - 170;
+    this.camera.y = this.player.y + 96;
   }
 
   pause() {
@@ -214,8 +214,8 @@ export class Game {
     this.player.flame.mod.chill = 0;
     this.player.flame.mod.windX = -0.2;
     this.attractAngle += dt * 0.12;
-    this.camera.x = this.player.x - 120 + Math.sin(this.attractAngle) * 220;
-    this.camera.y = this.player.y + 118;
+    this.camera.x = this.player.x - 150 + Math.sin(this.attractAngle) * 190;
+    this.camera.y = this.player.y + 96;
     this.updateWeather(dt, true);
     this.spawnAmbient(dt, true);
     this.updateVisuals(dt, true);

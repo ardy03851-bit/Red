@@ -108,8 +108,8 @@ export class World {
         // background treeline: smaller, darker, further back visually
         const frame = treeFrames[(rng() * treeFrames.length) | 0];
         this.props.push({
-          frame, x: x + rng() * 60, y: y + 26 + rng() * 18, w: 150 + rng() * 60, h: 340 + rng() * 100,
-          rot: 0, light: 0.35, flip: rng() < 0.5, layer: 0
+          frame, x: x + rng() * 60, y: y + 52 + rng() * 26, w: 140 + rng() * 55, h: 320 + rng() * 90,
+          rot: 0, light: 0.2, flip: rng() < 0.5, layer: 0
         });
       } else if (r < 0.42) {
         this.props.push({
@@ -180,12 +180,12 @@ export class World {
     }
 
     // ---- distant fog banks for depth -------------------------------------
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 12; i++) {
       const x = rng() * maxX;
       this.props.push({
-        frame: 'fog', x, y: this.heightAt(x) + 30 + rng() * 90,
-        w: 300 + rng() * 260, h: 130 + rng() * 90,
-        rot: 0, light: 0.2, flip: rng() < 0.5, layer: 0, alpha: 0.26
+        frame: 'fog', x, y: this.heightAt(x) + 70 + rng() * 120,
+        w: 380 + rng() * 300, h: 120 + rng() * 70,
+        rot: 0, light: 0.15, flip: rng() < 0.5, layer: 0, alpha: 0.09
       });
     }
 

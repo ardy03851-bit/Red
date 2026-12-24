@@ -366,7 +366,7 @@ void main() {
     // ---------------- depth-driven material blend
     float mossBand = smoothstep(24.0, 2.0, dd);
     float soilBand = smoothstep(96.0, 18.0, dd);
-    float rockBand = smoothstep(210.0, 70.0, dd);
+    float rockBand = smoothstep(260.0, 120.0, dd);
 
     vec3 col = u_rock;
     col = mix(col, u_soil, soilBand);
@@ -395,8 +395,21 @@ void main() {
     float pebble = smoothstep(0.86, 0.98, vnoise(vec2(x * 0.55, v_world.y * 0.55)));
     col = mix(col, col * 1.45 + vec3(0.05, 0.045, 0.038), pebble * smoothstep(90.0, 20.0, dd) * 0.7);
     // broad painted value patches (a painter's hand, not a texture map)
-    float paintPatch = fbm2(vec2(x * 0.0016, v_world.y * 0.0042) + 7.0);
-    col *= 0.86 + 0.3 * paintPatch;
+    float paintPatch = fbm2(vec2(x * 0.0011, v_world.y * 0.0030) + 7.0);
+    col *= 0.80 + 0.42 * paintPatch;
+
+    // buried stones: dark pebbles with a lit crown, scattered through the soil
+    vec2 sp = vec2(x * 0.020, v_world.y * 0.026);
+    float stoneField = vnoise(sp * 3.1 + 4.7);
+    float stoneMask = smoothstep(0.76, 0.90, stoneField) * smoothstep(320.0, 30.0, dd);
+    if (stoneMask > 0.001) {
+        float stoneShade = smoothstep(0.62, 0.95, vnoise(sp * 9.0));
+        vec3 stoneCol = mix(u_rock * 0.72, u_rock * 1.5 + vec3(0.05, 0.042, 0.03), stoneShade);
+        col = mix(col, stoneCol, stoneMask * 0.6);
+    }
+    // root / bristle strokes running down from the grass mat
+    float roots = vnoise(vec2(x * 0.09, v_world.y * 0.012 + 3.3));
+    col *= 1.0 - smoothstep(0.62, 0.92, roots) * smoothstep(120.0, 10.0, dd) * 0.22;
 
     // damp patches: cooler, slightly glossy sheen
     float wet = smoothstep(0.56, 0.78, moisture) * smoothstep(30.0, 4.0, dd);
