@@ -2,12 +2,9 @@
   "name": "red",
   "version": "0.1.0",
   "private": true,
-  "description": "RED \u2014 a tiny flame survival. Custom painted engine (Canvas2D world + vendored WebGL flame shaders). No build step.",
+  "description": "RED — flame survival base. Custom lean engine + vendored WebGL flame effects. No build step, no dependencies.",
   "scripts": {
-    "test": "node tests/sim.test.js && node tests/vendor.test.js && node tests/dom-smoke.test.js",
+    "test": "node tests/engine.test.js && node tests/vendor.test.js",
     "start": "python3 -m http.server 8000"
-  },
-  "devDependencies": {
-    "jsdom": "^31.3.0"
   }
 }

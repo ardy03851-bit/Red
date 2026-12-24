@@ -3,148 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<title>RED — a flame survival</title>
+<title>RED — base</title>
 <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 <div id="game-root">
-    <canvas id="game-canvas" aria-hidden="true"></canvas>
+    <canvas id="game-canvas"></canvas>
 
-    <!-- The flame character (vendored WebGL shader) lives here, positioned
-         over the player by the engine every frame. Pure VFX: no pointer. -->
+    <!-- flame character (WebGL), positioned over the player by main.js -->
     <div id="flame-layer" aria-hidden="true"><div id="flame-host"></div></div>
 
-    <!-- ======================= HUD (layout only for now) ======================= -->
-    <div id="hud" class="hidden-until-play">
-        <div class="hud-card hud-left">
-            <div class="bar-row">
-                <span class="bar-label">Heat</span>
-                <div class="bar-track"><div id="heat-fill" class="bar-fill heat"></div></div>
-                <span id="heat-val" class="bar-val">85</span>
-            </div>
-            <div class="bar-row slim">
-                <span class="bar-label">Dash</span>
-                <div class="bar-track"><div id="stamina-fill" class="bar-fill stamina"></div></div>
-                <span id="stamina-val" class="bar-val">100</span>
-            </div>
-            <div class="hud-meta">
-                <span id="hud-time" title="Survived">00:00</span>
-                <span class="dot">·</span>
-                <span id="hud-weather">Lull</span>
-                <span id="hud-shelter" class="badge shelter-badge" hidden>Sheltered</span>
-                <span id="hud-fire" class="badge fire-badge" hidden>Warmth</span>
-                <span class="dot">·</span>
-                <span title="Fuel gathered">⛺ <span id="hud-fuel">0</span></span>
-            </div>
-            <div id="wind-indicator" hidden>← wind rising</div>
-        </div>
-
-        <div class="hud-right">
-            <button id="mute-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">♪</button>
-            <button id="pause-btn" class="icon-btn" type="button" data-action="pause" aria-label="Pause" title="Pause (P)">❚❚</button>
+    <!-- plain layout only: state readout + animation tester -->
+    <div id="debug-bar">
+        <div id="state-readout">anim: idle</div>
+        <div id="anim-buttons">
+            <button type="button" class="plain-btn" data-anim="auto">Auto</button>
+            <button type="button" class="plain-btn" data-anim="idle">Idle</button>
+            <button type="button" class="plain-btn" data-anim="walk">Walk</button>
+            <button type="button" class="plain-btn" data-anim="run">Run</button>
+            <button type="button" class="plain-btn" data-anim="dash">Dash</button>
+            <button type="button" class="plain-btn" data-anim="jump">Jump</button>
+            <button type="button" class="plain-btn" data-anim="fall">Fall</button>
+            <button type="button" class="plain-btn" data-anim="crouch">Crouch</button>
+            <span id="hit-btn-host"></span>
         </div>
     </div>
 
-    <div id="toast" role="status" aria-live="polite"></div>
-
-    <!-- ======================= Touch controls (iPad) ======================= -->
-    <div id="touch-controls" aria-label="Touch controls">
-        <div class="tc-cluster tc-left">
-            <button type="button" class="tc-btn" data-action="left" aria-label="Move left">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 8 12l7.5 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button type="button" class="tc-btn" data-action="right" aria-label="Move right">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4 16 12l-7.5 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button type="button" class="tc-btn small" data-action="crouch" aria-label="Crouch">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8 7 8-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
+    <!-- touch buttons (shown on coarse pointers / iPad, or ?touch=1) -->
+    <div id="touch-controls">
+        <div class="tc-cluster">
+            <button type="button" class="tc-btn" data-action="left" aria-label="Left">&#9664;</button>
+            <button type="button" class="tc-btn" data-action="right" aria-label="Right">&#9654;</button>
+            <button type="button" class="tc-btn" data-action="crouch" aria-label="Crouch">&#9660;</button>
         </div>
-        <div class="tc-cluster tc-right">
-            <button type="button" class="tc-btn round dash" data-action="dash" aria-label="Dash">
-                <span class="tc-word">Dash</span>
-            </button>
-            <button type="button" class="tc-btn round jump" data-action="jump" aria-label="Jump">
-                <span class="tc-word">Jump</span>
-            </button>
+        <div class="tc-cluster">
+            <button type="button" class="tc-btn wide" data-action="dash">Dash</button>
+            <button type="button" class="tc-btn wide" data-action="jump">Jump</button>
         </div>
     </div>
 
-    <div id="kbd-hints">
-        <span><kbd>A</kbd><kbd>D</kbd> move</span>
-        <span><kbd>W</kbd> / <kbd>Space</kbd> jump</span>
-        <span><kbd>Shift</kbd> dash</span>
-        <span><kbd>S</kbd> crouch</span>
-        <span><kbd>P</kbd> pause</span>
-    </div>
-
-    <!-- ======================= Menu ======================= -->
-    <div id="menu-overlay" class="overlay">
-        <div class="panel menu-panel">
-            <p class="eyebrow">A little flame · a long rain</p>
-            <h1 class="game-title">RED</h1>
-            <p class="tagline">You are the last small flame in a wet, windy wood.
-                Gather fuel, keep out of the rain, shelter from the gusts —
-                and whatever you do, <em>don’t go out</em>.</p>
-            <div class="howto">
-                <div class="howto-col">
-                    <h3>Keyboard</h3>
-                    <p><kbd>A</kbd><kbd>D</kbd> move · <kbd>W</kbd> jump<br>
-                    <kbd>Shift</kbd> dash through moths<br>
-                    <kbd>S</kbd> crouch (blunts wind &amp; rain)</p>
-                </div>
-                <div class="howto-col">
-                    <h3>On iPad</h3>
-                    <p>On-screen stick buttons:<br>
-                    hold ◀ ▶ to move, tap <strong>Jump</strong>,<br>
-                    <strong>Dash</strong> to douse moths.</p>
-                </div>
-            </div>
-            <div id="btn-start-host" class="btn-host"></div>
-            <p class="footnote">Keep your heat up. Campfires restore you; puddles and downpours drain you.
-                <span id="menu-best" class="best-line"></span></p>
-        </div>
-    </div>
-
-    <!-- ======================= Pause ======================= -->
-    <div id="pause-overlay" class="overlay" hidden>
-        <div class="panel small-panel">
-            <h2>Paused</h2>
-            <p class="tagline small">The rain waits for no flame… well, just this once.</p>
-            <div class="panel-btns">
-                <button id="resume-btn" type="button" class="fire-btn">Resume</button>
-                <button id="restart-btn" type="button" class="fire-btn ghost">Restart run</button>
-            </div>
-            <p class="footnote"><kbd>P</kbd> resume · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
-        </div>
-    </div>
-
-    <!-- ======================= Game over ======================= -->
-    <div id="over-overlay" class="overlay" hidden>
-        <div class="panel small-panel">
-            <p class="eyebrow">The flame goes out</p>
-            <h2 class="over-title">Guttered out</h2>
-            <p class="tagline small">The wood is dark again. But embers remember.</p>
-            <div class="stats-grid">
-                <div class="stat"><span class="stat-val" id="stat-time">00:00</span><span class="stat-lab">Survived</span></div>
-                <div class="stat"><span class="stat-val" id="stat-fuel">0</span><span class="stat-lab">Fuel gathered</span></div>
-                <div class="stat"><span class="stat-val" id="stat-moths">0</span><span class="stat-lab">Moths doused</span></div>
-                <div class="stat"><span class="stat-val" id="stat-best">00:00</span><span class="stat-lab">Best run</span></div>
-            </div>
-            <div id="btn-again-host" class="btn-host"></div>
-            <p class="footnote"><kbd>R</kbd> reignite instantly</p>
-        </div>
-    </div>
+    <div id="keys-hint">A/D move &middot; W/Space jump &middot; Shift dash &middot; S crouch</div>
 </div>
 
-<script src="js/util.js"></script>
-<script src="js/world.js"></script>
-<script src="js/sim.js"></script>
-<script src="js/particles.js"></script>
-<script src="js/renderer.js"></script>
-<script src="js/input.js"></script>
-<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
 <script src="vendor/flame-character.js"></script>
 <script src="vendor/flame-button.js"></script>
 <script src="js/main.js"></script>
